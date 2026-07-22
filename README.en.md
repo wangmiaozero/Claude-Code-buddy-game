@@ -377,6 +377,94 @@ wm reset        # Reset save and start over
 
 ---
 
+## Project Structure
+
+```text
+Claude-Code-buddy-game/
+├── bin/
+│   └── pet-game.js                # CLI entry (commander)
+├── src/
+│   ├── cli/
+│   │   ├── display.js             # Terminal rendering & status display
+│   │   ├── battleLog.js           # Battle log highlighting
+│   │   └── menus/                 # Main / pet / battle / Boss / shop / bag / dungeon / endgame, etc.
+│   ├── config/
+│   │   ├── game.config.js         # Global numbers, resources, battle costs
+│   │   ├── skills.config.js       # Skill master table
+│   │   ├── skills/                # Per-family skill configs
+│   │   ├── pets.config.js         # Pet template index
+│   │   ├── pets/                  # Zodiac / cute / divine pet tables
+│   │   ├── enemies.config.js      # Wild enemy template index
+│   │   ├── enemies/               # Tiered enemies & battle extensions
+│   │   ├── boss.config.js         # Boss pool
+│   │   ├── endgame/               # Endgame modes & environments
+│   │   ├── ShopConfig.js          # Shop shelves & prices
+│   │   ├── unitLinkageRegistry.js # Unit linkage registry
+│   │   ├── characterTemplates.js  # Character templates
+│   │   ├── summonTemplates.js     # Summon templates
+│   │   ├── skillScripts/          # Skill script registry
+│   │   └── changelog.json         # Release changelog
+│   ├── core/
+│   │   ├── battle.js              # Battle engine entry
+│   │   ├── battleEnvironment.js   # Battle environment effects
+│   │   ├── battleModifiers.js     # buff / debuff / DOT / control
+│   │   ├── battle*.js             # Timeline, toughness, ult, summons, etc.
+│   │   ├── stats.js               # Stat calculation
+│   │   ├── evolution.js           # Evolution logic
+│   │   └── experience.js          # XP curves
+│   ├── i18n/                      # zh / en copy
+│   ├── logic/
+│   │   ├── Equipment.js           # Relics / light cones define, roll, upgrade
+│   │   └── EquipManager.js        # Equip, sets, gear stat aggregation
+│   ├── models/
+│   │   ├── SaveData.js            # Save schema creation
+│   │   └── SaveDataNormalizer.js  # Save normalization
+│   ├── services/
+│   │   ├── BattleService.js
+│   │   ├── BattleSettlement.js
+│   │   ├── ChainBattleService.js
+│   │   ├── TeamBattleService.js   # Squad battle orchestration
+│   │   ├── TeamBattleSettlement.js
+│   │   ├── teamBattleRunner.js
+│   │   ├── endgameBattleService.js
+│   │   ├── endgameStateService.js
+│   │   ├── endgameSquad.js
+│   │   ├── showcasePageService.js # Linkage showcase page
+│   │   ├── BossService.js
+│   │   ├── BondService.js
+│   │   ├── BuildAnalysisService.js # Build analysis
+│   │   ├── ChallengeService.js    # Cycle challenge / infinite tower / event dungeons
+│   │   ├── CollectionService.js   # Pet / monster codex, collection rewards, series achievements
+│   │   ├── DungeonService.js
+│   │   ├── DivinePetService.js    # Divine pet contract & recruit
+│   │   ├── FortuneService.js
+│   │   ├── LightConeForgeService.js
+│   │   ├── LoadoutService.js      # Gear loadouts
+│   │   ├── RedeemService.js
+│   │   ├── RelicService.js
+│   │   ├── ResourceService.js
+│   │   ├── ShopService.js
+│   │   ├── SkillGrowthService.js  # Skill level / mastery
+│   │   └── Utility / News / Location services
+│   ├── storage/
+│   │   ├── StorageAdapter.js
+│   │   └── LocalStorage.js
+│   ├── ui/
+│   │   └── EquipmentMenu.js       # Equipment management UI
+│   └── utils/
+│       ├── Migrator.js            # Legacy save migration
+│       ├── package.js             # Runtime package info
+│       ├── path.js
+│       ├── random.js
+│       └── time.js
+├── images/                        # README preview images
+├── build.js
+├── LICENSE
+└── dist/                          # Build output
+```
+
+---
+
 ## Uninstall
 
 ```bash

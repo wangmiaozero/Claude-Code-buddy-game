@@ -378,6 +378,94 @@ wm reset        # 重置存档
 
 ---
 
+## 项目结构
+
+```text
+Claude-Code-buddy-game/
+├── bin/
+│   └── pet-game.js                # CLI 入口（commander）
+├── src/
+│   ├── cli/
+│   │   ├── display.js             # 终端渲染与状态展示
+│   │   ├── battleLog.js           # 战斗日志高亮
+│   │   └── menus/                 # 主菜单 / 宠物 / 战斗 / Boss / 商店 / 背包 / 副本 / 终局演武等
+│   ├── config/
+│   │   ├── game.config.js         # 全局数值、资源、战斗消耗
+│   │   ├── skills.config.js       # 技能总表
+│   │   ├── skills/                # 技能分族配置
+│   │   ├── pets.config.js         # 宠物模板汇总
+│   │   ├── pets/                  # 生肖 / 萌宠 / 神兽分表
+│   │   ├── enemies.config.js      # 野怪模板汇总
+│   │   ├── enemies/               # 分层野怪与战斗扩展
+│   │   ├── boss.config.js         # Boss 池
+│   │   ├── endgame/               # 终局模式与环境目录（modesCatalog / environmentCatalog）
+│   │   ├── ShopConfig.js          # 商店货架与价格
+│   │   ├── unitLinkageRegistry.js # 单位联动注册
+│   │   ├── characterTemplates.js  # 角色模板
+│   │   ├── summonTemplates.js     # 召唤模板
+│   │   ├── skillScripts/          # 技能脚本注册
+│   │   └── changelog.json         # 发版日志
+│   ├── core/
+│   │   ├── battle.js              # 战斗引擎入口
+│   │   ├── battleEnvironment.js   # 战斗环境效果
+│   │   ├── battleModifiers.js     # buff / debuff / DOT / 控制
+│   │   ├── battle*.js             # 时间轴、韧性、终结技、召唤等拆分模块
+│   │   ├── stats.js               # 属性计算
+│   │   ├── evolution.js           # 进化逻辑
+│   │   └── experience.js          # 经验曲线
+│   ├── i18n/                      # 中英文文案
+│   ├── logic/
+│   │   ├── Equipment.js           # 遗器 / 光锥定义、生成、强化
+│   │   └── EquipManager.js        # 穿戴、套装、装备属性汇总
+│   ├── models/
+│   │   ├── SaveData.js            # 存档结构创建
+│   │   └── SaveDataNormalizer.js  # 存档规范化
+│   ├── services/
+│   │   ├── BattleService.js
+│   │   ├── BattleSettlement.js
+│   │   ├── ChainBattleService.js
+│   │   ├── TeamBattleService.js   # 编队战调度
+│   │   ├── TeamBattleSettlement.js
+│   │   ├── teamBattleRunner.js
+│   │   ├── endgameBattleService.js
+│   │   ├── endgameStateService.js
+│   │   ├── endgameSquad.js
+│   │   ├── showcasePageService.js # 联动展示页
+│   │   ├── BossService.js
+│   │   ├── BondService.js
+│   │   ├── BuildAnalysisService.js # 构筑分析
+│   │   ├── ChallengeService.js    # 周期挑战 / 无限塔 / 事件副本
+│   │   ├── CollectionService.js   # 宠物图鉴 / 怪物图鉴 / 收藏奖励 / 系列成就
+│   │   ├── DungeonService.js
+│   │   ├── DivinePetService.js    # 神兽契约与神兽招募
+│   │   ├── FortuneService.js
+│   │   ├── LightConeForgeService.js
+│   │   ├── LoadoutService.js      # 装备方案
+│   │   ├── RedeemService.js
+│   │   ├── RelicService.js
+│   │   ├── ResourceService.js
+│   │   ├── ShopService.js
+│   │   ├── SkillGrowthService.js  # 技能升级 / 专精
+│   │   └── Utility / News / Location 系列服务
+│   ├── storage/
+│   │   ├── StorageAdapter.js
+│   │   └── LocalStorage.js
+│   ├── ui/
+│   │   └── EquipmentMenu.js       # 装备管理 UI
+│   └── utils/
+│       ├── Migrator.js            # 旧档迁移
+│       ├── package.js             # 运行时包信息读取
+│       ├── path.js
+│       ├── random.js
+│       └── time.js
+├── images/                        # README 预览图
+├── build.js
+├── LICENSE
+└── dist/                          # 构建产物
+```
+
+---
+
 ## 卸载
 
 ```bash
