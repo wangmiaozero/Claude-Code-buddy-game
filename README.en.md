@@ -409,6 +409,30 @@ wm save-path
 
 ---
 
+## License
+
+This project is released under a **Learning-Only License**.
+
+**Allowed:**
+
+- Personal learning, research, and reading the source code
+- Non-commercial local use, modification, and experimentation
+- Educational sharing or teaching demos with attribution
+- Derivative / secondary development (must retain the author name `wangmiaozero`)
+
+**Prohibited:**
+
+- Any commercial use (including but not limited to selling, paid distribution, commercial deployment, commercial services, or monetization via ads)
+- Using this project, in whole or in part, in commercial products or closed-source commercial derivatives
+- Redistributing after removing or altering copyright and license notices
+- Derivative works that remove, replace, or omit credit to the original author
+
+Copyright © wangmiaozero. All rights not expressly granted are reserved.
+
+For commercial licensing, please contact the author.
+
+---
+
 ## One Last Thing
 
 Many people saw `Claude Code buddy` and thought the terminal companion feel was brilliant.

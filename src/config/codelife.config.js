@@ -1,0 +1,170 @@
+/**
+ * CodeLife 接口配置
+ * 供宠物工具技能中的新闻热搜与定位功能复用
+ */
+
+export const CODELIFE_BASE_URL = 'https://api.codelife.cc';
+export const CODELIFE_USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36';
+
+export const NEWS_PLATFORM_ORDER = [
+  'weibo',
+  'douyin',
+  'baidu',
+  'bilibili',
+  'sspai',
+  'qqnews',
+  'acfun',
+  'pojie',
+  'smzdm',
+  'xueqiu',
+  'dmgame',
+  'woshipm',
+  'github',
+  'dongqiudi',
+  'weread',
+  'historytoday',
+  'taptap',
+  'autohome',
+];
+
+export const CODELIFE_PRESETS = {
+  weibo: {
+    path: '/api/top/list?lang=cn&id=KqndgxeLl9',
+    fp: 'dpE4e-Bkju.1775698978',
+    signaturekey: 'U2FsdGVkX1+s5Us7MMhLPcznwTGfM26Z29YkX5pR1Us=',
+    label: '微博热搜',
+  },
+  douyin: {
+    path: '/api/top/list?lang=cn&id=DpQvNABoNE',
+    fp: 'Rtb0EutCHC.1775640380',
+    signaturekey: 'U2FsdGVkX1+DPwm7hv+7s9RDPfnK/LwXofA45m5qe20=',
+    token: false,
+    label: '抖音热搜',
+  },
+  baidu: {
+    path: '/api/top/list?lang=cn&id=Jb0vmloB1G&size=20',
+    fp: 'Xdm7LbtIKx.1775640613',
+    signaturekey: 'U2FsdGVkX19VYdtbB7x5RkIlABuUcku4zC1Fn4IqAU0=',
+    token: false,
+    label: '百度热搜',
+  },
+  bilibili: {
+    path: '/api/top/list?lang=cn&id=74KvxwokxM',
+    fp: 'lAfjQT1VdM.1775698785',
+    signaturekey: 'U2FsdGVkX18Slr2s6Q7D+nt9UefOoMIoAyixLg+B0wY=',
+    token: false,
+    label: '哔哩哔哩热搜',
+  },
+  sspai: {
+    path: '/api/top/list?lang=cn&id=Y2KeDGQdNP',
+    fp: 'dpE4e-Bkju.1775698978',
+    signaturekey: 'U2FsdGVkX18JjMCxRNIsNXxkhQM+u/3IRbPleLFuhDw=',
+    token: false,
+    label: '少数派热榜',
+  },
+  qqnews: {
+    path: '/api/top/list?lang=cn&id=12owgX0oNV',
+    fp: 'dpE4e-Bkju.1775698978',
+    signaturekey: 'U2FsdGVkX1+0Ka22NMgmZ6t8uXulIQoIRHLXQ3JqUOA=',
+    token: false,
+    label: '腾讯新闻热榜',
+  },
+  acfun: {
+    path: '/api/top/list?lang=cn&id=qENeYpdY49',
+    fp: 'dpE4e-Bkju.1775698978',
+    signaturekey: 'U2FsdGVkX19dJMOkN9vEa/c+WAGHjRtjmmaOz1DEtOQ=',
+    token: false,
+    label: 'AcFun 热榜',
+  },
+  pojie: {
+    path: '/api/top/list?lang=cn&id=NKGoRAzel6',
+    fp: 'dpE4e-Bkju.1775698978',
+    signaturekey: 'U2FsdGVkX1+lQdLbJYE+NWDr1tUsCPIuKwWTohUO91c=',
+    token: false,
+    label: '吾爱破解热榜',
+  },
+  smzdm: {
+    path: '/api/top/list?lang=cn&id=K7GdagpoQy',
+    fp: 'dpE4e-Bkju.1775698978',
+    signaturekey: 'U2FsdGVkX18cFXKbKu7DOiqNEbTxYTEilfwZNugL7D8=',
+    token: false,
+    label: '什么值得买热榜',
+  },
+  xueqiu: {
+    path: '/api/top/list?lang=cn&id=X12owXzvNV',
+    fp: 'dpE4e-Bkju.1775698978',
+    signaturekey: 'U2FsdGVkX19EusQSVcRHDDTbH9rTo5tD+VvsF78SeOE=',
+    token: false,
+    label: '雪球热榜',
+  },
+  dmgame: {
+    path: '/api/top/list?lang=cn&id=YqoXQR0vOD',
+    fp: 'dpE4e-Bkju.1775698978',
+    signaturekey: 'U2FsdGVkX19SGRM0DA9us8PGIge0oX+7/MnPZZ4SY4Q=',
+    token: false,
+    label: '3DM游戏网热榜',
+  },
+  woshipm: {
+    path: '/api/top/list?lang=cn&id=20MdKx4ew1',
+    fp: 'dpE4e-Bkju.1775698978',
+    signaturekey: 'U2FsdGVkX1/xWshDDFNsdlxYILRVqj3JAyCGTPQjDug=',
+    token: false,
+    label: '人人都是产品经理热榜',
+  },
+  github: {
+    path: '/api/top/list?lang=cn&id=rYqoXQ8vOD',
+    fp: 'dpE4e-Bkju.1775698978',
+    signaturekey: 'U2FsdGVkX1/Apat/gaLqs8DnazSRVbp60czgDi/Z1WA=',
+    token: false,
+    label: 'GitHub 热榜',
+  },
+  dongqiudi: {
+    path: '/api/top/list?lang=cn&id=n3moBE1eN5',
+    fp: 'dpE4e-Bkju.1775698978',
+    signaturekey: 'U2FsdGVkX1+pyt+0p0Yn4m2wg1ybXrA7iYe+9UMDR8E=',
+    token: false,
+    label: '懂球帝热榜',
+  },
+  weread: {
+    path: '/api/top/list?lang=cn&id=4KvxEX0dkx',
+    fp: 'dpE4e-Bkju.1775698978',
+    signaturekey: 'U2FsdGVkX18G872zO1xOcWY3FVuHfivLttKw+TS6K00=',
+    token: false,
+    label: '微信读书热榜',
+  },
+  historytoday: {
+    path: '/api/top/list?lang=cn&id=KMZd7X3erO',
+    fp: '9jNXWZQVOf.1775720265',
+    signaturekey: 'U2FsdGVkX183ewogt4hlC3JB/FzzVxTtYuaiCNkboyM=',
+    token: false,
+    label: '历史上的今天',
+  },
+  taptap: {
+    path: '/api/top/list?lang=cn&id=6ARe1k2v7n',
+    fp: '9jNXWZQVOf.1775720265',
+    signaturekey: 'U2FsdGVkX184ZgxZwI5l2KRx3JRgHm8yI1aksJsBbyY=',
+    token: false,
+    label: 'TapTap 热榜',
+  },
+  autohome: {
+    path: '/api/top/list?lang=cn&id=YqoXQGXvOD',
+    fp: '9jNXWZQVOf.1775720265',
+    signaturekey: 'U2FsdGVkX1+YaRJwgoOoJ1Z/yt71/0MLso1KsYHESTw=',
+    token: false,
+    label: '汽车之家热榜',
+  },
+  location: {
+    path: '/api/getLocation?lang=cn',
+    fp: 'Xdm7LbtIKx.1775640613',
+    signaturekey: 'U2FsdGVkX18ZI+IaPaKqNWQ2r1fFfqAF8Mh/B60v7nQ=',
+    token: false,
+    label: '定位',
+  },
+  weather: {
+    path: '/api/getWeather?lang=cn',
+    fp: '9jNXWZQVOf.1775720265',
+    signaturekey: 'U2FsdGVkX1+JignkUfuuvrayPjzshE0HNScPnhxgdTE=',
+    token: false,
+    label: '天气',
+  },
+};

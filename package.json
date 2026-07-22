@@ -1,0 +1,55 @@
+{
+  "name": "wangmiao-pet-game",
+  "version": "1.0.73",
+  "description": "离线单机宠物养成 CLI 游戏",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "wangmiao-pet-game": "./dist/pet-game.js",
+    "wm": "./dist/pet-game.js"
+  },
+  "files": [
+    "dist/",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "node bin/pet-game.js",
+    "debug": "node --inspect bin/pet-game.js",
+    "build": "node build.js",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "homepage": "https://www.npmjs.com/package/wangmiao-pet-game",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wangmiaozero/Claude-Code-buddy-game.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wangmiaozero/Claude-Code-buddy-game/issues"
+  },
+  "dependencies": {
+    "boxen": "^8.0.1",
+    "chalk": "^5.3.0",
+    "cli-table3": "^0.6.3",
+    "commander": "^12.1.0",
+    "figlet": "^1.7.0",
+    "iconv-lite": "^0.6.3",
+    "inquirer": "^9.3.7",
+    "ora": "^8.1.1",
+    "terminal-image": "^4.2.0",
+    "uuid": "^10.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "javascript-obfuscator": "^5.4.1"
+  },
+  "keywords": [
+    "cli",
+    "game",
+    "pet",
+    "tamagotchi"
+  ],
+  "license": "UNLICENSED"
+}

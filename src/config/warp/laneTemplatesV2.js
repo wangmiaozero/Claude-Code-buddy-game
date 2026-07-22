@@ -1,0 +1,73 @@
+/**
+ * 跃迁限定角色 · 第二组（v1.0.60）
+ * 黄泉 / 阮·梅 / 符玄 / 镜流
+ *
+ * 卡池与构筑已接入；战斗使用 `warpLaneV2` 技能与脚本。
+ */
+
+export const WARP_LANE_V2_PET_TEMPLATES = {
+  warp_acheron: {
+    id: 'warp_acheron',
+    name: '黄泉',
+    series: 'warp_lane',
+    element: 'thunder',
+    baseStats: { hp: 214, atk: 130, def: 80, spd: 18, crit: 5, critDmg: 175, elementAffinity: 100, growth: 97 },
+    skills: ['basic_attack', 'warp_acheron_skill', 'warp_acheron_ultimate'],
+    ultimateSkill: 'warp_acheron_ultimate',
+    maxEnergy: 140,
+    battlePath: 'hunt',
+    description: '雷系巡猎：以「神谕之雷」叠层施放终结技雷切',
+    evolutionName: '黄泉',
+    rarityBias: 'mythic',
+    characterTemplateId: 'char_acheron',
+    teaser: true,
+  },
+  warp_ruanmei: {
+    id: 'warp_ruanmei',
+    name: '阮·梅',
+    series: 'warp_lane',
+    element: 'wind',
+    baseStats: { hp: 236, atk: 95, def: 92, spd: 17, crit: 5, critDmg: 150, elementAffinity: 95, growth: 94 },
+    skills: ['basic_attack', 'warp_ruanmei_skill', 'warp_ruanmei_ultimate'],
+    ultimateSkill: 'warp_ruanmei_ultimate',
+    maxEnergy: 130,
+    battlePath: 'harmony',
+    description: '风系同谐：研究领域增伤、击破效率与延迟击破损伤',
+    evolutionName: '阮·梅',
+    rarityBias: 'mythic',
+    characterTemplateId: 'char_ruan_mei',
+    teaser: true,
+  },
+  warp_fuxuan: {
+    id: 'warp_fuxuan',
+    name: '符玄',
+    series: 'warp_lane',
+    element: 'quantum',
+    baseStats: { hp: 258, atk: 80, def: 110, spd: 17, crit: 5, critDmg: 155, elementAffinity: 92, growth: 95 },
+    skills: ['basic_attack', 'warp_fuxuan_skill', 'warp_fuxuan_ultimate'],
+    ultimateSkill: 'warp_fuxuan_ultimate',
+    maxEnergy: 120,
+    battlePath: 'preservation',
+    description: '量子存护：命运卦象减伤、全队暴击率共享与承伤',
+    evolutionName: '符玄',
+    rarityBias: 'mythic',
+    characterTemplateId: 'char_fu_xuan',
+    teaser: true,
+  },
+  warp_jingliu: {
+    id: 'warp_jingliu',
+    name: '镜流',
+    series: 'warp_lane',
+    element: 'ice',
+    baseStats: { hp: 220, atk: 128, def: 85, spd: 19, crit: 5, critDmg: 170, elementAffinity: 98, growth: 97 },
+    skills: ['basic_attack', 'warp_jingliu_skill', 'warp_jingliu_ultimate'],
+    ultimateSkill: 'warp_jingliu_ultimate',
+    maxEnergy: 140,
+    battlePath: 'destruction',
+    description: '冰系毁灭：转生后以高额暴伤与剑招连斩收割',
+    evolutionName: '镜流',
+    rarityBias: 'mythic',
+    characterTemplateId: 'char_jingliu',
+    teaser: true,
+  },
+};
