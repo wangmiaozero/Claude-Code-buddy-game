@@ -31,7 +31,7 @@ function getActiveSaveProfileName() {
 }
 
 const bootStorage = new LocalStorage(getSavePath(getActiveSaveProfileName()));
-const bootSaveData = await bootStorage.load();
+const bootSaveData = await bootStorage.load({ readOnly: true });
 setLang(bootSaveData?.settings?.language || 'zh');
 
 program
@@ -67,15 +67,15 @@ program
       default: false,
     }]);
     if (confirm) {
-      const storage = new LocalStorage();
-      await storage.delete();
-      console.log(chalk.green(t('cli.resetDone')));
+      const storage = new LocalStorage(getSavePath(getActiveSaveProfileName()));
+      if (await storage.delete()) console.log(chalk.green(t('cli.resetDone')));
+      else process.exitCode = 1;
     } else {
       console.log(chalk.gray(t('cli.cancelled')));
     }
   });
 
-program.parse();
+await program.parseAsync();
 
 async function startGame(options = {}) {
   const storage = new LocalStorage(getSavePath(getActiveSaveProfileName()));
@@ -87,7 +87,15 @@ async function startGame(options = {}) {
     process.exit(0);
   });
 
-  let saveData = await storage.load();
+  let saveData;
+  try {
+    saveData = await storage.load();
+  } catch (err) {
+    console.error(chalk.red(`存档读取失败：${err.message}`));
+    console.error(`已停止启动以保护存档：${storage.getPath()}`);
+    process.exitCode = 1;
+    return;
+  }
 
   if (isLocalDevWarpProfile()) {
     saveData = createWarpLaneDevSave();
@@ -98,7 +106,7 @@ async function startGame(options = {}) {
     console.log(chalk.yellow('已加载跃迁四角色验证档（WANGMIAO_DEV_PROFILE=wangmiao_warp）'));
     console.log(chalk.gray(`测试存档：${storage.getPath()}\n`));
   } else if (!saveData) {
-    console.log(chalk.yellow('No valid save found (if upgraded from an old version, legacy save was backed up; start a new save in this version). / 未检测到有效存档（若曾从旧版本升级，旧档已备份，需本版本新档）。'));
+    console.log(chalk.yellow('No save found. / 未检测到存档。'));
     // 新玩家：运行引导（语言在 onboarding 内选择并写入存档）
     saveData = await runOnboarding();
     setLang(saveData.settings?.language || 'zh');

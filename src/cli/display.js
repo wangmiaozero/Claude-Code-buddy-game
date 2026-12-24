@@ -118,7 +118,7 @@ export function printPetCard(pet, options = {}) {
     `${chalk.bold(t('display.rarity'))}: ${colorPetRarity(pet)}  ${chalk.bold(t('display.element'))}: ${colorElement(pet.element)}`,
     `${chalk.bold(t('display.level'))}: ${chalk.yellow(`Lv.${level}`)}  ${chalk.gray(`${currentExp}/${neededExp === Infinity ? 'MAX' : neededExp} EXP`)}`,
     `  ${progressBar}`,
-    `${chalk.bold(t('display.mood'))}: ${colorMood(pet.mood)}  ${isCharacterTemplate(template) ? '' : `${chalk.bold(t('display.personality'))}: ${chalk.cyan(getUnitSubLabel(pet, template, PERSONALITY_NAMES))}`}`,
+    `${chalk.bold(t('display.mood'))}: ${colorMood(pet.mood)}  ${isCharacterTemplate(template) ? '' : `${chalk.bold(t('display.personality'))}: ${chalk.cyan(getUnitSubLabel(pet, template))}`}`,
     `${chalk.bold(t('display.intimacy'))}: ${chalk.magenta(pet.intimacy || 0)}  ${chalk.bold(t('display.loyalty'))}: ${chalk.blue(pet.loyalty || 0)}`,
     `${chalk.bold(t('display.days'))}: ${chalk.green(pet.companionDays || 0)} ${t('common.day')}`,
     '',

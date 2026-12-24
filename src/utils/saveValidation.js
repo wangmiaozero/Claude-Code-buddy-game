@@ -12,7 +12,8 @@
  */
 
 import { getDailyResetStart } from './time.js';
-import { MAX_LEVEL, MAX_STAMINA_OVERFLOW } from '../config/game.config.js';
+import { INITIAL_RESOURCES, MAX_LEVEL, MAX_STAMINA_OVERFLOW } from '../config/game.config.js';
+import { SYSTEM_MAILS } from '../services/mailCatalog.js';
 
 export const VERDICT = {
   CLEAN: 'clean',
@@ -21,19 +22,15 @@ export const VERDICT = {
 };
 
 // 每日产出上限（保守估算，留较大余量防误判）
-const DAILY_GOLD_CAP = 5000;          // 正常每日约 500-1500，3× 余量
+const DAILY_GOLD_CAP = 100_000;       // 包含金币副本、兑换码及其他奖励
 const DAILY_FOOD_CAP = 200;           // 正常每日约 20-60
 const DAILY_TRAINING_TICKETS_CAP = 50;
-const DAILY_CRYSTALS_CAP = 20;
+const DAILY_CRYSTALS_CAP = 1_000;     // 包含模拟宇宙通关及周常奖励
 const DAILY_BATTLES_CAP = 50;         // 体力 240 / 10 = 24 场，3× 余量
 const DAILY_TRAINING_CAP = 30;
 const DAILY_CHAT_CAP = 30;
 
-// 绝对上限（超过即 SEVERE，不管存活时间）
-const ABS_GOLD_MAX = 9_000_000;
-const ABS_FOOD_MAX = 50_000;
-const ABS_TICKETS_MAX = 10_000;
-const ABS_CRYSTALS_MAX = 5_000;
+// 体力有实际游戏上限；其他可长期囤积的资源按账号产出估算。
 const ABS_STAMINA_MAX = MAX_STAMINA_OVERFLOW * 2; // 正常上限 2400，2× 才触发
 
 /**
@@ -54,21 +51,19 @@ function accountAgeDays(createdAt, nowTs) {
  * 检查单个资源是否超出合理范围
  * @returns {{ verdict, reason, fatal?: boolean }}
  */
-function checkResource(name, value, dailyCap, absMax, ageDays) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+function checkResource(name, value, dailyCap, ageDays, claimedMailRewards) {
+  if (!Number.isSafeInteger(value) || value < 0) {
     return { verdict: VERDICT.SUSPICIOUS, reason: `${name} 值非法: ${value}` };
   }
-  if (value > absMax) {
-    return { verdict: VERDICT.SEVERE, reason: `${name}=${value} 超过绝对上限 ${absMax}` };
-  }
+  const guaranteed = (INITIAL_RESOURCES[name] || 0) + (claimedMailRewards[name] || 0);
   const lifetimeCap = dailyCap * ageDays;
   // 超过存活期产出 8× 才判 SEVERE，进一步降低误判
-  if (value > lifetimeCap * 8) {
-    return { verdict: VERDICT.SEVERE, reason: `${name}=${value} 超过存活期产出上限 ${lifetimeCap * 8}（${ageDays}天×${dailyCap}×8）` };
+  if (value > guaranteed + lifetimeCap * 8) {
+    return { verdict: VERDICT.SEVERE, reason: `${name}=${value} 超过存活期产出上限 ${guaranteed + lifetimeCap * 8}` };
   }
   // 超过 3× 记录 SUSPICIOUS
-  if (value > lifetimeCap * 3) {
-    return { verdict: VERDICT.SUSPICIOUS, reason: `${name}=${value} 超过存活期产出 3× 上限 ${lifetimeCap * 3}` };
+  if (value > guaranteed + lifetimeCap * 3) {
+    return { verdict: VERDICT.SUSPICIOUS, reason: `${name}=${value} 超过存活期产出 3× 上限 ${guaranteed + lifetimeCap * 3}` };
   }
   return { verdict: VERDICT.CLEAN, reason: null };
 }
@@ -151,11 +146,20 @@ export function validateSave(saveData, nowTs = Date.now()) {
   const ageDays = accountAgeDays(createdAt, nowTs);
   const res = player.resources || {};
 
+  // 邮箱奖励可以在创建账号当天一次性领取，不受日常产出节奏限制。
+  const claimedMailRewards = {};
+  for (const mail of SYSTEM_MAILS) {
+    if (!saveData.mailbox?.claimed?.[mail.id]) continue;
+    for (const [key, amount] of Object.entries(mail.rewards || {})) {
+      claimedMailRewards[key] = (claimedMailRewards[key] || 0) + amount;
+    }
+  }
+
   // 资源校验
-  record(checkResource('gold', res.gold, DAILY_GOLD_CAP, ABS_GOLD_MAX, ageDays));
-  record(checkResource('food', res.food, DAILY_FOOD_CAP, ABS_FOOD_MAX, ageDays));
-  record(checkResource('trainingTickets', res.trainingTickets, DAILY_TRAINING_TICKETS_CAP, ABS_TICKETS_MAX, ageDays));
-  record(checkResource('crystals', res.crystals, DAILY_CRYSTALS_CAP, ABS_CRYSTALS_MAX, ageDays));
+  record(checkResource('gold', res.gold, DAILY_GOLD_CAP, ageDays, claimedMailRewards));
+  record(checkResource('food', res.food, DAILY_FOOD_CAP, ageDays, claimedMailRewards));
+  record(checkResource('trainingTickets', res.trainingTickets, DAILY_TRAINING_TICKETS_CAP, ageDays, claimedMailRewards));
+  record(checkResource('crystals', res.crystals, DAILY_CRYSTALS_CAP, ageDays, claimedMailRewards));
 
   // 体力：绝对上限 ABS_STAMINA_MAX（不按天算，因为可以囤积）
   if (typeof res.stamina === 'number' && res.stamina > ABS_STAMINA_MAX) {

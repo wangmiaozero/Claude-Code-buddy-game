@@ -7,6 +7,7 @@ import path from 'path';
 import { getDataDir, ensureDataDir } from '../utils/path.js';
 import { decryptSave, encryptSave } from '../utils/saveCrypto.js';
 import { normalizeSaveData } from '../models/SaveData.js';
+import { writeSaveFile } from '../utils/saveFile.js';
 import { t } from '../i18n/index.js';
 
 export class SaveManagementService {
@@ -59,7 +60,7 @@ export class SaveManagementService {
       this.createBackup(savePath);
     }
     // 写入恢复的存档
-    fs.writeFileSync(savePath, encryptSave(normalized), 'utf-8');
+    writeSaveFile(savePath, encryptSave(normalized));
     return { success: true, saveData: normalized };
   }
 
