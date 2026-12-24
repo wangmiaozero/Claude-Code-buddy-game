@@ -7,6 +7,9 @@ import { pressEnterToContinue } from '../battleMenuUtils.js';
 import { printDivider } from '../../display.js';
 import { getTeamPets } from '../../../services/TeamService.js';
 import { ResourceService } from '../../../services/ResourceService.js';
+import { addExpForPet } from '../../../core/experience.js';
+import { addPlayerExp, calcPlayerBattleExp } from '../../../services/PlayerProgressionService.js';
+import { buildPetExpFractions } from '../../../services/petExpShare.js';
 import { t } from '../../../i18n/index.js';
 import {
   ensureSuPeriod, addWeeklyScore, recordRunComplete,
@@ -16,7 +19,6 @@ import { createRun, getRunSummary, aggregateRunBuffs } from '../../../services/s
 import { aggregateCurioEffects } from '../../../services/simulatedUniverse/CurioService.js';
 import { calculateClearReward } from '../../../services/simulatedUniverse/RewardService.js';
 import { getClaimableMilestones, WEEKLY_SCORE_MILESTONES } from '../../../config/simulatedUniverse/rewards.js';
-import { getProgress } from '../../../config/simulatedUniverse/nodeMap.js';
 import { promptPathSelection, promptDifficultySelection } from './blessingPicker.js';
 import { runLoop } from './runLoop.js';
 import { printRunStatus } from './displayHelpers.js';
@@ -103,19 +105,18 @@ async function handleExploration(data, teamPets, isContinue) {
   }
 
   // run 结束
-  const progress = getProgress(result.run.nodeMap);
   const worldsCleared = result.run.nodeMap.worlds.filter(w => w.nodes.every(n => n.completed)).length;
   const bossCleared = result.completed || false;
 
   su = clearActiveRun(su);
   su = recordRunComplete(su, worldsCleared, bossCleared);
-  su = addWeeklyScore(su, result.run.totalSuPoints);
 
   // 通关奖励（包含难度倍乘）
   const curioEffects = aggregateCurioEffects(result.run.curios);
   const clearReward = calculateClearReward(worldsCleared, bossCleared, curioEffects, {
     difficultyId: result.run.difficultyId,
   });
+  su = addWeeklyScore(su, (result.run.totalSuPoints || 0) + clearReward.suPoints);
 
   const runSummary = getRunSummary(result.run);
   console.log(chalk.bold.hex('#FFD700')(`\n${t('su.settleTitle')}`));
@@ -143,17 +144,27 @@ async function handleExploration(data, teamPets, isContinue) {
   });
   // 位面饰品进背包
   let inventory = { ...data.inventory };
-  if (clearReward.items.length > 0) {
-    inventory = { ...inventory, relics: [...(inventory.relics || []), ...clearReward.items] };
+  const rewardItems = [...(result.run.rewardItems || []), ...clearReward.items];
+  if (rewardItems.length > 0) {
+    inventory = { ...inventory, relics: [...(inventory.relics || []), ...rewardItems] };
   }
 
-  await pressEnterToContinue();
-  return {
+  const totalExp = (result.run.rewardExp || 0) + clearReward.exp;
+  const fractions = buildPetExpFractions(teamPets);
+  const petMap = new Map(teamPets.map((pet, i) => {
+    const { newTotalExp, newLevel } = addExpForPet(pet, Math.floor(totalExp * fractions[i]));
+    return [pet.id, { ...pet, totalExp: newTotalExp, level: newLevel }];
+  }));
+  const progression = addPlayerExp(data.player.playerTotalExp || 0, calcPlayerBattleExp(totalExp));
+  const next = {
     ...data,
     simUniverseState: su,
-    player: { ...data.player, resources },
+    pets: data.pets.map(pet => petMap.get(pet.id) || pet),
+    player: { ...data.player, resources, playerTotalExp: progression.newTotalExp, playerLevel: progression.newLevel },
     inventory,
   };
+  await withPromptSaveContext(() => next, pressEnterToContinue);
+  return next;
 }
 
 async function handleWeeklyRewards(data) {
@@ -187,8 +198,9 @@ async function handleWeeklyRewards(data) {
         resources = ResourceService.add(resources, m.reward);
         console.log(chalk.green(t('su.claimedOne', { score: m.score })));
       }
-      await pressEnterToContinue();
-      return { ...data, simUniverseState: newSu, player: { ...data.player, resources } };
+      const next = { ...data, simUniverseState: newSu, player: { ...data.player, resources } };
+      await withPromptSaveContext(() => next, pressEnterToContinue);
+      return next;
     }
   }
   await pressEnterToContinue();

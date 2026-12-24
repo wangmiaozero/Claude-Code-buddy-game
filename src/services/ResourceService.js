@@ -8,7 +8,9 @@ import {
   STAMINA_REGEN_PER_HOUR,
   POTION_STAMINA_RESTORE,
 } from '../config/game.config.js';
-import { hoursBetween, now } from '../utils/time.js';
+import { now } from '../utils/time.js';
+
+const STAMINA_REGEN_INTERVAL_MS = 3600000 / STAMINA_REGEN_PER_HOUR;
 
 export class ResourceService {
   /**
@@ -72,14 +74,27 @@ export class ResourceService {
   /**
    * 根据离线时间恢复体力（可溢出至 MAX_STAMINA_OVERFLOW = 2400）
    */
-  static regenStamina(resources, lastExitTime) {
-    const hours = hoursBetween(lastExitTime, now());
-    const regen = Math.floor(hours * STAMINA_REGEN_PER_HOUR);
+  static regenStamina(resources, lastExitTime, currentTime = now()) {
+    const regen = Math.floor(Math.max(0, currentTime - lastExitTime) / STAMINA_REGEN_INTERVAL_MS);
     if (regen <= 0) return resources;
 
     const current = resources.stamina || 0;
     const newStamina = Math.min(current + regen, MAX_STAMINA_OVERFLOW);
     return { ...resources, stamina: newStamina };
+  }
+
+  /** 持久化体力结算时间，保留不足一点体力的时间余量。 */
+  static settleStaminaRegen(saveData, currentTime = now()) {
+    const previous = Math.min(currentTime, saveData.lastStaminaRegenTime ?? saveData.lastExitTime ?? currentTime);
+    const resources = this.regenStamina(saveData.player.resources, previous, currentTime);
+    const intervals = Math.floor((currentTime - previous) / STAMINA_REGEN_INTERVAL_MS);
+    return {
+      ...saveData,
+      player: { ...saveData.player, resources },
+      lastStaminaRegenTime: resources.stamina >= MAX_STAMINA_OVERFLOW
+        ? currentTime
+        : previous + intervals * STAMINA_REGEN_INTERVAL_MS,
+    };
   }
 
   /**

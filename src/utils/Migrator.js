@@ -12,7 +12,7 @@ import {
   createEmptyInventory,
   createEndgameState,
 } from '../models/SaveData.js';
-import { buildLightConeRef, buildRelicRef } from '../logic/EquipManager.js';
+import { buildLightConeRef, buildRelicRef, unequipLightCone, unequipRelic } from '../logic/EquipManager.js';
 
 function isPlainObject(value) {
   return value && typeof value === 'object' && !Array.isArray(value);
@@ -139,10 +139,35 @@ function migrateInventory(data) {
   return { ...createEmptyInventory(), relics, lightCones };
 }
 
+/** 同一装备只能由一名角色使用。旧档冲突优先保留主控角色，再按原宠物顺序处理。 */
+function resolveEquipmentConflicts(pets, activePetId) {
+  const ordered = [...pets].sort((a, b) => Number(b.id === activePetId) - Number(a.id === activePetId));
+  const relicIds = new Set();
+  const lightConeIds = new Set();
+  const updated = new Map();
+  for (let pet of ordered) {
+    for (const slot of RELIC_SLOTS) {
+      const id = pet.equippedRelics[slot];
+      if (!id) continue;
+      if (relicIds.has(id)) pet = unequipRelic(pet, slot).updatedPet;
+      else relicIds.add(id);
+    }
+    if (pet.equippedLightCone) {
+      if (lightConeIds.has(pet.equippedLightCone)) pet = unequipLightCone(pet).updatedPet;
+      else lightConeIds.add(pet.equippedLightCone);
+    }
+    updated.set(pet.id, pet);
+  }
+  return pets.map(pet => updated.get(pet.id));
+}
+
 export function migrateSave(saveData) {
   if (!saveData) return saveData;
   const inventory = migrateInventory(saveData);
-  const pets = (saveData.pets || []).map(pet => migratePet(pet, inventory));
+  const pets = resolveEquipmentConflicts(
+    (saveData.pets || []).map(pet => migratePet(pet, inventory)),
+    saveData.activePetId,
+  );
   const activePetId = pets.some(pet => pet.id === saveData.activePetId)
     ? saveData.activePetId
     : pets[0]?.id ?? null;

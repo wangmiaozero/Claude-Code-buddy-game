@@ -34,13 +34,13 @@ export function runFollowUpChain(ctx, actor, target, skillId, skillResult) {
     if (ally.currentHp <= 0 || isSameCombatant(ally, actor)) continue;
     if (ally.battlePath !== PATH_IDS.hunt) continue;
     if (Math.random() > 0.28) continue;
-    const t = pickEnemy();
-    if (!t) continue;
+    const followUpTarget = pickEnemy();
+    if (!followUpTarget) continue;
     ally._skipFollowUpChain = true;
-    const { logs: fl } = executeSkill(ally, t, 'basic_attack', ctx.battleCtx ?? null);
+    const { logs: fl } = executeSkill(ally, followUpTarget, 'basic_attack', ctx.battleCtx ?? null);
     ally._skipFollowUpChain = false;
     if (ctx.battleCtx?.events) {
-      const ev = ctx.battleCtx.events.emit(BATTLE_EVENT_TYPES.FOLLOW_UP, { ally: ally.name, target: t.name });
+      const ev = ctx.battleCtx.events.emit(BATTLE_EVENT_TYPES.FOLLOW_UP, { ally: ally.name, target: followUpTarget.name });
       if (ev) logs.push(ev);
     }
     logs.push(t('battle.fu.hunt', { name: ally.name }));
@@ -48,13 +48,13 @@ export function runFollowUpChain(ctx, actor, target, skillId, skillResult) {
   }
 
   if (actor.battlePath === PATH_IDS.destruction && skillResult.hadCrit && Math.random() < 0.22) {
-    const t = pickEnemy();
-    if (t && t.currentHp > 0) {
+    const followUpTarget = pickEnemy();
+    if (followUpTarget) {
       actor._skipFollowUpChain = true;
-      const { logs: fl } = executeSkill(actor, t, 'basic_attack', ctx.battleCtx ?? null);
+      const { logs: fl } = executeSkill(actor, followUpTarget, 'basic_attack', ctx.battleCtx ?? null);
       actor._skipFollowUpChain = false;
       if (ctx.battleCtx?.events) {
-        const ev = ctx.battleCtx.events.emit(BATTLE_EVENT_TYPES.FOLLOW_UP, { ally: actor.name, target: t.name });
+        const ev = ctx.battleCtx.events.emit(BATTLE_EVENT_TYPES.FOLLOW_UP, { ally: actor.name, target: followUpTarget.name });
         if (ev) logs.push(ev);
       }
       logs.push(t('battle.fu.dest', { name: actor.name }));

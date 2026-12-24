@@ -77,10 +77,10 @@ export class DailyService {
       firstTrain: { gold: 25, trainingTickets: 1, message: t('svc.daily.firstTrain') },
     };
 
-    const reward = rewards[action];
+    const { message, ...reward } = rewards[action];
     const updatedDaily = { ...daily, [action]: true };
 
-    return { alreadyDone: false, updatedDaily, reward };
+    return { alreadyDone: false, updatedDaily, reward, message };
   }
 
   /**

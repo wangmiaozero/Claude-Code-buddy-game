@@ -79,8 +79,9 @@ export class LocalStorage extends StorageAdapter {
 
   async save(data) {
     try {
-      if (!normalizeSaveData(data)) throw new Error('存档结构无效');
-      const encrypted = encryptSave(data);
+      const normalized = normalizeSaveData(data);
+      if (!normalized) throw new Error('存档结构无效');
+      const encrypted = encryptSave(normalized);
       if (fs.existsSync(this.savePath)) {
         const previousRaw = fs.readFileSync(this.savePath, 'utf-8');
         parseSave(previousRaw);

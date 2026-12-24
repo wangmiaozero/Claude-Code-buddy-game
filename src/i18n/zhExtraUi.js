@@ -27,6 +27,8 @@ export const zhExtraUi = {
   'lc.equippedTag': ' [已装备]',
   'lc.occupantNone': '未装备',
   'lc.confirmEquip': '确认装备？',
+  'lc.confirmTransfer': '从「{names}」卸下此光锥并装备给当前角色？',
+  'lc.noSpareCopy': '需要另一个未装备且未锁定的「{name}」才能叠影。',
   'lc.equipSuccess': '装备成功！',
   'lc.chooseSuperimpose': '选择要叠影的光锥：',
   'lc.needDuplicate': '需要另一个「{name}」才能叠影',

@@ -2,13 +2,13 @@
  * 模拟宇宙 — Run 循环（节点推进主循环）
  */
 import chalk from 'chalk';
-import { isMainMenuSignal, MAIN_MENU_SIGNAL, promptActionMenu } from '../../menuUtils.js';
+import { isMainMenuSignal, MAIN_MENU_SIGNAL, promptActionMenu, withPromptSaveContext, persistPromptSaveContext } from '../../menuUtils.js';
 import { pressEnterToContinue, createTurnRenderer } from '../battleMenuUtils.js';
 import { getCurrentNode } from '../../../config/simulatedUniverse/nodeMap.js';
 import { NODE_TYPES } from '../../../config/simulatedUniverse/nodeMap.js';
 import {
   getRunSummary, aggregateRunBuffs, completeNode, updateCarry,
-  addBlessing, addCurio, addSuPoints,
+  addBlessing, addCurio, recordNodeReward,
 } from '../../../services/simulatedUniverse/RunService.js';
 import { generateBlessingChoices } from '../../../services/simulatedUniverse/BlessingService.js';
 import { rollCurio } from '../../../services/simulatedUniverse/CurioService.js';
@@ -28,47 +28,54 @@ import { t } from '../../../i18n/index.js';
  * @returns {{ run, completed, aborted, signal? }}
  */
 export async function runLoop(run, teamPets, saveData) {
-  const renderTurn = createTurnRenderer();
+  return withPromptSaveContext(
+    () => ({ ...saveData, simUniverseState: { ...saveData.simUniverseState, activeRun: run } }),
+    async () => {
+      const renderTurn = createTurnRenderer();
 
-  while (true) {
-    const summary = getRunSummary(run);
-    const current = getCurrentNode(run.nodeMap);
+      while (true) {
+        const summary = getRunSummary(run);
+        const current = getCurrentNode(run.nodeMap);
 
-    if (!current) {
-      // 全部节点完成
-      return { run, completed: true };
-    }
+        if (!current) {
+          // 全部节点完成
+          return { run, completed: true };
+        }
 
-    printRunStatus(summary);
-    printNodeMap(run.nodeMap, current);
+        printRunStatus(summary);
+        printNodeMap(run.nodeMap, current);
 
-    const { world, node } = current;
-    console.log(chalk.bold(t('su.run.nextNode', { type: formatNodeType(node.type), world: world.name })));
+        const { world, node } = current;
+        console.log(chalk.bold(t('su.run.nextNode', { type: formatNodeType(node.type), world: world.name })));
 
-    const action = await promptActionMenu(t('su.run.action'), [
-      { name: t('su.run.enter'), value: 'enter' },
-      { name: t('su.run.blessings', { n: run.blessings.length }), value: 'blessings' },
-      { name: t('su.run.curios', { n: run.curios.length }), value: 'curios' },
-      { name: t('su.run.resonance'), value: 'resonance' },
-      { name: chalk.red(t('su.run.abort')), value: 'abort' },
-    ]);
+        const action = await promptActionMenu(t('su.run.action'), [
+          { name: t('su.run.enter'), value: 'enter' },
+          { name: t('su.run.blessings', { n: run.blessings.length }), value: 'blessings' },
+          { name: t('su.run.curios', { n: run.curios.length }), value: 'curios' },
+          { name: t('su.run.resonance'), value: 'resonance' },
+          { name: chalk.red(t('su.run.abort')), value: 'abort' },
+        ]);
 
-    if (isMainMenuSignal(action)) return { run, signal: MAIN_MENU_SIGNAL };
-    if (action === 'back') continue;
+        if (isMainMenuSignal(action)) return { run, signal: MAIN_MENU_SIGNAL };
+        if (action === 'back') continue;
 
-    if (action === 'blessings') { printBlessingList(run.blessings); await pressEnterToContinue(); continue; }
-    if (action === 'curios') { printCurioList(run.curios); await pressEnterToContinue(); continue; }
-    if (action === 'resonance') { printResonanceStatus(run); await pressEnterToContinue(); continue; }
-    if (action === 'abort') return { run, aborted: true };
+        if (action === 'blessings') { printBlessingList(run.blessings); await pressEnterToContinue(); continue; }
+        if (action === 'curios') { printCurioList(run.curios); await pressEnterToContinue(); continue; }
+        if (action === 'resonance') { printResonanceStatus(run); await pressEnterToContinue(); continue; }
+        if (action === 'abort') return { run, aborted: true };
 
-    // 进入节点
-    const result = await processNode(run, node, teamPets, saveData, renderTurn);
-    if (result.signal === MAIN_MENU_SIGNAL) return { run: result.run, signal: MAIN_MENU_SIGNAL };
-    run = result.run;
+        // 进入节点
+        const result = await processNode(run, node, teamPets, saveData, renderTurn);
+        if (result.signal === MAIN_MENU_SIGNAL) return { run: result.run, signal: MAIN_MENU_SIGNAL };
+        run = result.run;
+        if (result.signal === 'failed') return { run, completed: false, failed: true };
 
-    // 标记完成
-    run = completeNode(run, node.worldIndex, node.index);
-  }
+        // 标记完成
+        run = completeNode(run, node.worldIndex, node.index);
+        await persistPromptSaveContext();
+      }
+    },
+  );
 }
 
 async function processNode(run, node, teamPets, saveData, renderTurn) {
@@ -88,34 +95,28 @@ async function processNode(run, node, teamPets, saveData, renderTurn) {
 }
 
 async function handleBattleNode(run, node, teamPets, saveData, overrides, renderTurn) {
+  const previousRun = run;
   const nodeType = node.type;
   console.log(chalk.bold(t('su.battleHeader', { type: formatNodeType(nodeType) })));
 
   const result = await runSuBattle(teamPets, saveData, nodeType, overrides, renderTurn, run.carryState, run);
-  if (!result.ok) { console.log(chalk.red(result.message)); await pressEnterToContinue(); return { run }; }
+  if (!result.ok) { console.log(chalk.red(result.message)); await pressEnterToContinue(); return { run, signal: 'failed' }; }
 
   if (result.winner === 'player') {
     console.log(chalk.green.bold(t('su.win')));
     printWarpVictoryVoices(teamPets, result.winner);
     run = updateCarry(run, result.carry);
-    run = addSuPoints(run, result.suPoints);
-
-    const reward = calculateNodeReward(nodeType, aggregateRunBuffs(run).curioEffects, node.worldIndex, { difficultyId: run.difficultyId });
-    console.log(chalk.yellow(t('su.nodeReward', { g: reward.gold, e: reward.exp, p: reward.suPoints })));
-    if (reward.items.length > 0) {
-      for (const item of reward.items) {
-        console.log(chalk.hex('#FF69B4')(t('su.planarLine', { name: item.planarSetName || t('su.unknown'), slot: item.slot })));
-      }
-    }
 
     // 战斗后获得祝福
     const ownedIds = run.blessings.map(b => b.id);
     const bChoices = generateBlessingChoices(run.chosenPath, ownedIds, aggregateRunBuffs(run).curioEffects, { difficultyId: run.difficultyId });
     if (bChoices.length > 0) {
       const { blessing, signal } = await promptBlessingPick(bChoices);
-      if (signal === MAIN_MENU_SIGNAL) return { run, signal: MAIN_MENU_SIGNAL };
+      if (signal === MAIN_MENU_SIGNAL) return { run: previousRun, signal: MAIN_MENU_SIGNAL };
       if (blessing) run = addBlessing(run, blessing);
     }
+
+    run = grantNodeReward(run, nodeType, node.worldIndex);
 
     // 精英/Boss 有概率掉奇物（高难度会提升掉率）
     const _diff = getDifficulty(run.difficultyId || DEFAULT_DIFFICULTY_ID);
@@ -135,17 +136,28 @@ async function handleBattleNode(run, node, teamPets, saveData, overrides, render
 async function handleBossNode(run, teamPets, saveData, overrides, renderTurn) {
   console.log(chalk.bold.red(t('su.worldBoss')));
   const result = await runSuBossBattle(teamPets, saveData, overrides, renderTurn, run.carryState, run);
-  if (!result.ok) { console.log(chalk.red(result.message)); await pressEnterToContinue(); return { run }; }
+  if (!result.ok) { console.log(chalk.red(result.message)); await pressEnterToContinue(); return { run, signal: 'failed' }; }
 
   if (result.winner === 'player') {
     console.log(chalk.green.bold(t('su.bossBeat', { name: result.bossName })));
     printWarpVictoryVoices(teamPets, result.winner);
-    run = addSuPoints(run, result.suPoints);
+    run = grantNodeReward(run, NODE_TYPES.BOSS, 2);
   } else {
     console.log(chalk.red.bold(t('su.bossFail')));
+    await pressEnterToContinue();
+    return { run, signal: 'failed' };
   }
   await pressEnterToContinue();
   return { run };
+}
+
+function grantNodeReward(run, nodeType, worldIndex) {
+  const reward = calculateNodeReward(nodeType, aggregateRunBuffs(run).curioEffects, worldIndex, { difficultyId: run.difficultyId });
+  console.log(chalk.yellow(t('su.nodeReward', { g: reward.gold, e: reward.exp, p: reward.suPoints })));
+  for (const item of reward.items) {
+    console.log(chalk.hex('#FF69B4')(t('su.planarLine', { name: item.planarSetName || t('su.unknown'), slot: item.slot })));
+  }
+  return recordNodeReward(run, reward);
 }
 
 function printResonanceStatus(run) {

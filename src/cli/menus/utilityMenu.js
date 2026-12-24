@@ -97,72 +97,74 @@ async function handleCalculator(saveData, pet) {
 // ── 今天吃什么 ──────────────────────────────────────────────────────────────
 
 async function handleTodayEat(saveData, pet) {
-  while (true) {
-    const choices = getTodayEatChoices(saveData);
-    console.log(chalk.bold.cyan(`\n${t('utility.eatTitle')}`));
-    console.log(chalk.gray(t('utility.eatCurrent', { choices: choices.join(' / ') })));
-    console.log(chalk.gray(t('utility.eatMinHint')));
-    printDivider();
+  return withPromptSaveContext(() => saveData, async () => {
+    while (true) {
+      const choices = getTodayEatChoices(saveData);
+      console.log(chalk.bold.cyan(`\n${t('utility.eatTitle')}`));
+      console.log(chalk.gray(t('utility.eatCurrent', { choices: choices.join(' / ') })));
+      console.log(chalk.gray(t('utility.eatMinHint')));
+      printDivider();
 
-    const action = await promptActionMenu(t('utility.eatAction'), [
-      { name: t('utility.eatPick'), value: 'pick' },
-      { name: t('utility.eatAdd'), value: 'add' },
-      { name: t('utility.eatRemove'), value: 'remove' },
-    ]);
+      const action = await promptActionMenu(t('utility.eatAction'), [
+        { name: t('utility.eatPick'), value: 'pick' },
+        { name: t('utility.eatAdd'), value: 'add' },
+        { name: t('utility.eatRemove'), value: 'remove' },
+      ]);
 
-    if (isMainMenuSignal(action)) return MAIN_MENU_SIGNAL;
-    if (action === 'back') return saveData;
+      if (isMainMenuSignal(action)) return MAIN_MENU_SIGNAL;
+      if (action === 'back') return saveData;
 
-    if (action === 'pick') {
-      const result = pickTodayEat(saveData);
-      if (!result.ok) {
-        printError(result.reason);
-      } else {
-        console.log();
-        console.log(chalk.bold.yellow(t('utility.eatResult', { name: result.picked })));
-        console.log(chalk.gray(t('utility.eatPetSays', { name: pet.name })));
-      }
-      continue;
-    }
-
-    if (action === 'add') {
-      const { name } = await inquirer.prompt([{
-        type: 'input',
-        name: 'name',
-        message: t('utility.eatAddPrompt'),
-        validate: (value) => value.trim() ? true : t('utility.eatAddEmpty'),
-        filter: (value) => value.trim(),
-      }]);
-      const result = addTodayEatChoice(saveData, name);
-      if (!result.added) printError(result.reason);
-      else {
-        saveData = result.saveData;
-        console.log(chalk.green(t('utility.eatAdded', { name: result.name })));
-      }
-      continue;
-    }
-
-    if (action === 'remove') {
-      const current = getTodayEatChoices(saveData);
-      if (current.length <= 2) {
-        printError(t('utility.eatRemoveMin'));
+      if (action === 'pick') {
+        const result = pickTodayEat(saveData);
+        if (!result.ok) {
+          printError(result.reason);
+        } else {
+          console.log();
+          console.log(chalk.bold.yellow(t('utility.eatResult', { name: result.picked })));
+          console.log(chalk.gray(t('utility.eatPetSays', { name: pet.name })));
+        }
         continue;
       }
-      const { target } = await inquirer.prompt([{
-        type: 'list',
-        name: 'target',
-        message: t('utility.eatRemovePrompt'),
-        choices: [...current.map(item => ({ name: item, value: item })), { name: t('utility.eatBack'), value: 'back' }],
-      }]);
-      if (target === 'back') continue;
-      const result = removeTodayEatChoice(saveData, target);
-      if (!result.removed) printError(result.reason);
-      else {
-        saveData = result.saveData;
-        console.log(chalk.green(t('utility.eatRemoved', { name: result.name })));
+
+      if (action === 'add') {
+        const { name } = await inquirer.prompt([{
+          type: 'input',
+          name: 'name',
+          message: t('utility.eatAddPrompt'),
+          validate: (value) => value.trim() ? true : t('utility.eatAddEmpty'),
+          filter: (value) => value.trim(),
+        }]);
+        const result = addTodayEatChoice(saveData, name);
+        if (!result.added) printError(result.reason);
+        else {
+          saveData = result.saveData;
+          console.log(chalk.green(t('utility.eatAdded', { name: result.name })));
+        }
+        continue;
+      }
+
+      if (action === 'remove') {
+        const current = getTodayEatChoices(saveData);
+        if (current.length <= 2) {
+          printError(t('utility.eatRemoveMin'));
+          continue;
+        }
+        const { target } = await inquirer.prompt([{
+          type: 'list',
+          name: 'target',
+          message: t('utility.eatRemovePrompt'),
+          choices: [...current.map(item => ({ name: item, value: item })), { name: t('utility.eatBack'), value: 'back' }],
+        }]);
+        if (target === 'back') continue;
+        const result = removeTodayEatChoice(saveData, target);
+        if (!result.removed) printError(result.reason);
+        else {
+          saveData = result.saveData;
+          console.log(chalk.green(t('utility.eatRemoved', { name: result.name })));
+        }
       }
     }
-  }
+  });
 }
 
 // ── 定位 ────────────────────────────────────────────────────────────────────

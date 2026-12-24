@@ -27,6 +27,8 @@ export const enExtraUi = {
   'lc.equippedTag': ' [Equipped]',
   'lc.occupantNone': 'Unequipped',
   'lc.confirmEquip': 'Equip this Light Cone?',
+  'lc.confirmTransfer': 'Unequip this Light Cone from {names} and equip it on this unit?',
+  'lc.noSpareCopy': 'Superimposition requires another unlocked, unequipped copy of {name}.',
   'lc.equipSuccess': 'Equipped successfully',
   'lc.chooseSuperimpose': 'Choose a Light Cone to superimpose:',
   'lc.needDuplicate': 'Another copy of "{name}" is required for superimposition',

@@ -83,7 +83,7 @@ export async function showEndgameMenu(saveData) {
       pets: result.updatedPets || data.pets,
     };
     next = mergeEndgameReport(next, result.report);
-    await pressEnterToContinue();
+    await withPromptSaveContext(() => next, pressEnterToContinue);
     return next;
   });
 }

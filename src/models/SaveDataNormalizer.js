@@ -67,6 +67,8 @@ function normalizePlayer(player, fallbackName = '开拓者') {
   }
 
   const newFields = ['evolutionStones', 'skillBooks', 'mythicFragments', 'bossTokens', 'chests', 'potions', 'lightConeCores', 'breakthroughMats', 'awakeningCores', 'relicDust', 'divineSigils', 'starRailPass', 'starRailSpecialPass', 'travelerGuides', 'characterMaterials'];
+  // 旧版每日首次互动奖励误把战报消息写入资源表。
+  delete normalized.resources.message;
   for (const field of newFields) {
     if (normalized.resources[field] == null) {
       normalized.resources[field] = INITIAL_RESOURCES[field] ?? 0;
@@ -209,9 +211,8 @@ export function normalizeSaveData(data) {
   if (!player) return null;
   player = syncPlayerLevelFromTotalExpField(player);
 
-  const pets = extractRawPets(data).map(normalizePet).filter(Boolean);
-
-  if (pets.length === 0) {
+  const pets = extractRawPets(data).map(normalizePet);
+  if (pets.length === 0 || pets.some(pet => !pet)) {
     return null;
   }
 
@@ -242,6 +243,7 @@ export function normalizeSaveData(data) {
     lastExitTime,
     lastStaminaRegenTime: normalizeNumber(data.lastStaminaRegenTime, lastExitTime),
     offlineRewardPending: Boolean(data.offlineRewardPending),
+    offlineRewardMillis: Math.max(0, normalizeNumber(data.offlineRewardMillis, 0)),
     stocks: Array.isArray(data.stocks) ? data.stocks : [],
     redeemedCodes: isPlainObject(data.redeemedCodes) ? data.redeemedCodes : {},
     shopStatus: isPlainObject(data.shopStatus) ? data.shopStatus : {},

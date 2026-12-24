@@ -32,6 +32,7 @@ export const enBase = {
   'common.offlinePetLevelUp': '{name} leveled up to Lv.{level}!',
   'common.goodbye': 'Goodbye! Your pet will be waiting for you~',
   'common.savingExit': 'Saving and exiting...',
+  'common.exitSaveFailed': 'Save failed. Returned to the main menu. Fix the save issue before exiting.',
   'common.autoSaveSkip': 'Auto-save skipped: invalid save state',
   'common.emptyTeam': 'Team is empty (add at least one pet/character in Team Management)',
   'banner.tagline': 'Offline pet raising RPG · companionship first',

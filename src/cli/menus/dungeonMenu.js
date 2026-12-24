@@ -120,20 +120,20 @@ async function showDungeonGroupMenu(saveData, pet, petLevel, group, createTurnRe
 
     const playerLv = saveData.player.playerLevel || 1;
     const maxTierByPlayer = getMaxDungeonTierForPlayerLevel(playerLv);
-    const tierChoices = Object.entries(DUNGEON_TIERS).map(([t, cfg]) => {
+    const tierChoices = Object.entries(DUNGEON_TIERS).map(([tierKey, cfg]) => {
       const totalStamina = dungeon.staminaCost + cfg.staminaExtra;
       const canAfford = stamina >= totalStamina;
-      const tNum = Number(t);
-      const recommended = petLevel >= cfg.minLevel && (tNum === 10 || petLevel < (DUNGEON_TIERS[tNum + 1]?.minLevel ?? 999));
+      const tierNum = Number(tierKey);
+      const recommended = petLevel >= cfg.minLevel && (tierNum === 10 || petLevel < (DUNGEON_TIERS[tierNum + 1]?.minLevel ?? 999));
       const recMark = recommended ? chalk.green(t('dungeon.recommended')) : '';
       const staminaStr = canAfford
         ? chalk.gray(t('dungeon.staminaOk', { n: totalStamina }))
         : chalk.red(t('dungeon.staminaShort', { n: totalStamina }));
-      const lockedByAccount = tNum > maxTierByPlayer;
+      const lockedByAccount = tierNum > maxTierByPlayer;
       const lockNote = lockedByAccount ? chalk.red(t('dungeon.tierLockTrail', { max: maxTierByPlayer })) : '';
       return {
-        name: `T${t}  ${cfg.desc}  ${staminaStr}${recMark}${lockNote}`,
-        value: tNum,
+        name: `T${tierNum}  ${cfg.desc}  ${staminaStr}${recMark}${lockNote}`,
+        value: tierNum,
         disabled: !canAfford || lockedByAccount,
       };
     });

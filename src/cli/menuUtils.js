@@ -96,13 +96,37 @@ function normalizeQuestion(question) {
   };
 }
 
+async function runInterruptiblePrompt(questions, answers) {
+  const pending = originalPrompt(questions, answers);
+  const ui = pending.ui;
+  if (!ui?.rl || !ui.onForceClose) return pending;
+
+  // Inquirer 9 的默认处理会向自身发送 SIGINT，Windows 会直接终止进程。
+  ui.rl.removeListener('SIGINT', ui.onForceClose);
+  process.removeListener('exit', ui.onForceClose);
+  const close = () => ui.close();
+  const interrupt = () => {
+    process.removeListener('exit', close);
+    close();
+    if (!process.emit('SIGINT')) process.exit(130);
+  };
+  ui.rl.once('SIGINT', interrupt);
+  process.once('exit', close);
+  try {
+    return await pending;
+  } finally {
+    ui.rl.removeListener('SIGINT', interrupt);
+    process.removeListener('exit', close);
+  }
+}
+
 async function runPatchedPrompt(questions, answers) {
   const normalizedQuestions = Array.isArray(questions)
     ? questions.map(normalizeQuestion)
     : normalizeQuestion(questions);
 
   while (true) {
-    const result = await originalPrompt(normalizedQuestions, answers);
+    const result = await runInterruptiblePrompt(normalizedQuestions, answers);
     const values = Object.values(result || {});
     const hasBossModeSignal = values.some(value => value === BOSS_MODE_SIGNAL);
     const hasMainMenuSignal = values.some(value => isMainMenuSignal(value));
@@ -145,7 +169,7 @@ export async function withPromptSaveContext(getSaveData, fn) {
   }
 }
 
-async function persistPromptSaveContext() {
+export async function persistPromptSaveContext() {
   if (!promptSaveStorage) return false;
   for (let i = promptSaveContextStack.length - 1; i >= 0; i--) {
     const getSaveData = promptSaveContextStack[i];
@@ -154,8 +178,7 @@ async function persistPromptSaveContext() {
     if (!normalized) continue;
     const data = { ...normalized, lastExitTime: now() };
     lastPromptSavedData = data;
-    await promptSaveStorage.save(data);
-    return true;
+    return await promptSaveStorage.save(data);
   }
   return false;
 }
