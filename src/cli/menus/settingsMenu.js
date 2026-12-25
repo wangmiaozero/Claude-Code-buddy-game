@@ -133,9 +133,8 @@ async function handleRedeem(saveData) {
 
   printSuccess(result.message);
   printRedeemRewards(result.rewards);
-  await pressEnterToContinue();
 
-  return {
+  const next = {
     ...saveData,
     player: {
       ...saveData.player,
@@ -148,6 +147,8 @@ async function handleRedeem(saveData) {
     },
     redeemedCodes: result.updatedRecord,
   };
+  await withPromptSaveContext(() => next, pressEnterToContinue);
+  return next;
 }
 
 async function handleUpdate(saveData, pkg) {

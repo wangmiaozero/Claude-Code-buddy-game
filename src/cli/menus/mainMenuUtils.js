@@ -60,11 +60,14 @@ export async function handleOfflineReward(saveData) {
     return saveData;
   }
 
-  const { rewards, updatedPet, leveledUp, newLevel } = OfflineRewardService.calculate(pet, saveData.lastExitTime);
+  const currentTime = now();
+  const { rewards, updatedPet, leveledUp, newLevel } = OfflineRewardService.calculate(
+    pet, currentTime - (saveData.offlineRewardMillis || 0), currentTime,
+  );
   if (!rewards) {
     printInfo(t('common.offlineShort'));
     await pressEnterToContinue();
-    return { ...saveData, offlineRewardPending: false };
+    return { ...saveData, offlineRewardPending: false, offlineRewardMillis: 0 };
   }
 
   const playerExpResult = addPlayerExp(saveData.player.playerTotalExp || 0, rewards.playerExp || 0);
@@ -97,14 +100,19 @@ export async function handleOfflineReward(saveData) {
       playerLevel: playerExpResult.newLevel,
     },
     offlineRewardPending: false,
+    offlineRewardMillis: 0,
   };
 }
 
 export async function handleExit(saveData, storage) {
   const exitTime = now();
-  const finalData = { ...saveData, lastExitTime: exitTime, lastStaminaRegenTime: exitTime, offlineRewardPending: true };
-  await storage.save(finalData);
+  const finalData = { ...ResourceService.settleStaminaRegen(saveData, exitTime), lastExitTime: exitTime, offlineRewardPending: true };
+  if (!await storage.save(finalData)) {
+    console.error(chalk.red(t('common.exitSaveFailed')));
+    return false;
+  }
   console.log(chalk.cyan(`\n${t('common.goodbye')}\n`));
+  return true;
 }
 
 export async function autoSave(saveData, storage) {

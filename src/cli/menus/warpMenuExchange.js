@@ -6,7 +6,7 @@ import inquirer from 'inquirer';
 import chalk from 'chalk';
 import { WarpService } from '../../services/warpService.js';
 import { CRYSTALS_PER_TICKET } from '../../config/warp/warpCatalog.js';
-import { MAIN_MENU_SIGNAL, isMainMenuSignal, promptActionMenu } from '../menuUtils.js';
+import { MAIN_MENU_SIGNAL, isMainMenuSignal, promptActionMenu, withPromptSaveContext } from '../menuUtils.js';
 import { printDivider } from '../display.js';
 import { t } from '../../i18n/index.js';
 
@@ -65,6 +65,7 @@ export async function runWarpExchangeFlow(saveData) {
   if (!r.ok) console.log(chalk.red(r.message));
   else console.log(chalk.green(r.message));
   printDivider();
-  await inquirer.prompt([{ type: 'input', name: '_', message: chalk.gray(t('warp.ex.back')) }]);
+  await withPromptSaveContext(() => r.saveData || saveData, () =>
+    inquirer.prompt([{ type: 'input', name: '_', message: chalk.gray(t('warp.ex.back')) }]));
   return { saveData: r.saveData || saveData, signal: null };
 }

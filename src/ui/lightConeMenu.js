@@ -8,7 +8,7 @@ import {
   LC_TEMPLATES, getLCPassiveDesc, superimposeLC, calcLCEnhancedStats,
 } from '../logic/Equipment.js';
 import { handleEnhanceLightCone } from './lightConeEnhanceMenu.js';
-import { equipLightCone } from '../logic/EquipManager.js';
+import { equipLightCone, unequipLightCone } from '../logic/EquipManager.js';
 import {
   listExchangeableLightCones, getExchangeCost, exchangeLightCone,
   forgeRandomLightCone, LIGHT_CONE_RANDOM_FORGE_COST,
@@ -61,13 +61,13 @@ export async function showLightConeMenu(saveData, options = {}) {
       if (action === 'back') return saveData;
       if (action === 'equip')        saveData = await handleEquipLC(saveData, pet);
       if (action === 'enhance_lc')   saveData = await handleEnhanceLightCone(saveData);
-      if (action === 'superimpose')  saveData = await handleSuperimpose(saveData, pet);
+      if (action === 'superimpose')  saveData = await handleSuperimpose(saveData);
       if (action === 'forge_random') saveData = await handleForgeRandomLC(saveData);
       if (action === 'exchange')     saveData = await handleExchangeLC(saveData);
       if (isMainMenuSignal(saveData)) return MAIN_MENU_SIGNAL;
 
-      const updatedPet = saveData.pets.find(p => p.id === targetPetId);
-      if (updatedPet) Object.assign(pet, updatedPet);
+      pet = saveData.pets.find(p => p.id === targetPetId);
+      if (!pet) return saveData;
     }
   });
 }
@@ -97,16 +97,27 @@ async function handleEquipLC(saveData, pet) {
   console.log(`  HP +${lc.baseHp}  ATK +${lc.baseAtk}  DEF +${lc.baseDef}`);
   console.log(chalk.magenta(t('lc.passive', { desc: getLCPassiveDesc(lc) })));
 
-  const { confirm } = await inquirer.prompt([{ type:'confirm', name:'confirm', message: t('lc.confirmEquip'), default:true }]);
+  const occupants = saveData.pets.filter(p => p.id !== pet.id && p.equippedLightCone === lcId);
+  const message = occupants.length
+    ? t('lc.confirmTransfer', { names: occupants.map(p => p.name).join(', ') })
+    : t('lc.confirmEquip');
+  const { confirm } = await inquirer.prompt([{ type:'confirm', name:'confirm', message, default:occupants.length === 0 }]);
   if (!confirm) return saveData;
 
   const result = equipLightCone(pet, lcId, saveData.inventory);
   if (!result.success) { console.log(chalk.red(result.message)); return saveData; }
   console.log(chalk.green(t('lc.equipSuccess')));
-  return { ...saveData, pets: saveData.pets.map(p => p.id === pet.id ? result.updatedPet : p) };
+  return {
+    ...saveData,
+    pets: saveData.pets.map(p => {
+      if (p.id === pet.id) return result.updatedPet;
+      if (p.equippedLightCone === lcId) return unequipLightCone(p).updatedPet;
+      return p;
+    }),
+  };
 }
 
-async function handleSuperimpose(saveData, pet) {
+async function handleSuperimpose(saveData) {
   const lcs = saveData.inventory?.lightCones || [];
   if (!lcs.length) { console.log(chalk.yellow('背包中没有光锥')); return saveData; }
 
@@ -125,8 +136,10 @@ async function handleSuperimpose(saveData, pet) {
   if (baseId === 'cancel') return saveData;
 
   const base = lcs.find(l => l.id === baseId);
-  const sameTemplate = lcs.filter(l => l.id !== baseId && l.templateId === base.templateId);
-  if (!sameTemplate.length) { console.log(chalk.yellow(`需要另一个「${base.name}」才能叠影`)); return saveData; }
+  const equippedIds = new Set(saveData.pets.map(p => p.equippedLightCone).filter(Boolean));
+  const sameTemplate = lcs.filter(l =>
+    l.id !== baseId && l.templateId === base.templateId && !l.locked && !equippedIds.has(l.id));
+  if (!sameTemplate.length) { console.log(chalk.yellow(t('lc.noSpareCopy', { name: base.name }))); return saveData; }
 
   const { confirm } = await inquirer.prompt([{
     type: 'confirm', name: 'confirm',
@@ -148,9 +161,6 @@ async function handleSuperimpose(saveData, pet) {
         .filter(l => l.id !== consumeId)
         .map(l => l.id === baseId ? upgraded : l),
     },
-    pets: saveData.pets.map(p =>
-      p.id === pet.id && p.equippedLightCone === baseId ? { ...p } : p
-    ),
   };
 }
 

@@ -29,7 +29,7 @@ export async function handleFeed(saveData, pet) {
   if (result.leveledUp) printLevelUp(pet.name, result.newLevel - 1, result.newLevel);
 
   const dailyResult = DailyService.markFirstAction(saveData.daily, 'firstFeed');
-  if (!dailyResult.alreadyDone && dailyResult.reward) printSuccess(dailyResult.reward.message);
+  if (!dailyResult.alreadyDone && dailyResult.reward) printSuccess(dailyResult.message);
 
   const px = calcPlayerDailyActionExp('feed');
   const pl = addPlayerExp(saveData.player.playerTotalExp || 0, px);
@@ -66,7 +66,7 @@ export async function handleTrain(saveData, pet) {
   if (result.leveledUp) printLevelUp(pet.name, result.newLevel - 1, result.newLevel);
 
   const dailyResult = DailyService.markFirstAction(saveData.daily, 'firstTrain');
-  if (!dailyResult.alreadyDone && dailyResult.reward) printSuccess(dailyResult.reward.message);
+  if (!dailyResult.alreadyDone && dailyResult.reward) printSuccess(dailyResult.message);
 
   const px = calcPlayerDailyActionExp('train');
   const pl = addPlayerExp(saveData.player.playerTotalExp || 0, px);

@@ -5,7 +5,7 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
 import { WarpService } from '../../services/warpService.js';
-import { MAIN_MENU_SIGNAL, isMainMenuSignal, promptActionMenu } from '../menuUtils.js';
+import { MAIN_MENU_SIGNAL, isMainMenuSignal, promptActionMenu, withPromptSaveContext } from '../menuUtils.js';
 import { printDivider } from '../display.js';
 import {
   printImmediatePullResults,
@@ -40,6 +40,6 @@ export async function runWarpPoolFlow(saveData, poolType, opts = {}) {
   printImmediatePullResults(r.results, poolType, r.ticketPayment, opts);
   printPostPullWarpSummary(r.saveData, poolType, opts);
   printDivider();
-  await pressEnter();
+  await withPromptSaveContext(() => r.saveData, pressEnter);
   return { saveData: r.saveData, signal: null };
 }

@@ -9,14 +9,22 @@ import { randInt, chance } from '../utils/random.js';
 import { calcPlayerOfflineExp } from './PlayerProgressionService.js';
 
 export class OfflineRewardService {
+  /** 启动时累计离线时长，避免进入其他菜单后的自动保存覆盖待领取收益。 */
+  static collectOfflineTime(saveData, currentTime = now()) {
+    const pending = Math.max(0, saveData.offlineRewardMillis || 0);
+    const elapsed = saveData.lastExitTime ? Math.max(0, currentTime - saveData.lastExitTime) : 0;
+    const offlineRewardMillis = pending + elapsed;
+    return { ...saveData, lastExitTime: currentTime, offlineRewardMillis, offlineRewardPending: offlineRewardMillis > 0 };
+  }
+
   /**
    * 计算并结算离线收益
    * @param {object} pet - 宠物数据
    * @param {number} lastExitTime - 上次退出时间戳
    * @returns {{ rewards, updatedPet, offlineHours }}
    */
-  static calculate(pet, lastExitTime) {
-    const offlineMs = now() - lastExitTime;
+  static calculate(pet, lastExitTime, currentTime = now()) {
+    const offlineMs = Math.max(0, currentTime - lastExitTime);
     const rawHours = offlineMs / (1000 * 60 * 60);
 
     // 最多结算 OFFLINE_REWARD_CAP_HOURS 小时

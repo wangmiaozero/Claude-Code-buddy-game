@@ -266,6 +266,7 @@ export function createSaveDataFromPets(player, pets) {
     },
     lastExitTime: now(),
     offlineRewardPending: false,
+    offlineRewardMillis: 0,
     fortuneStatus: null,
     challengeRecords: createChallengeRecords(),
     mailbox: {

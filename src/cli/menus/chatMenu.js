@@ -91,7 +91,7 @@ export async function showChatMenu(saveData) {
   // 每日首次聊天奖励
   const dailyResult = DailyService.markFirstAction(saveData.daily, 'firstChat');
   if (!dailyResult.alreadyDone && dailyResult.reward) {
-    printSuccess(dailyResult.reward.message);
+    printSuccess(dailyResult.message);
     saveData = {
       ...saveData,
       player: {

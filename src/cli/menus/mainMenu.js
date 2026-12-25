@@ -38,7 +38,6 @@ import { calcLevelFromExpForPet } from '../../core/experience.js';
 import { FortuneService } from '../../services/FortuneService.js';
 import { MailService } from '../../services/MailService.js';
 import { syncTeamWithActive, getTeamPetIds } from '../../services/TeamService.js';
-import { now } from '../../utils/time.js';
 import { printStatusPanel, handleOfflineReward, handleExit, autoSave, resolveNextSaveData } from './mainMenuUtils.js';
 import { t, isZh, setLang } from '../../i18n/index.js';
 
@@ -62,12 +61,7 @@ export async function runMainMenu(saveData, storage) {
 
     while (true) {
       // 在线 + 离线体力恢复：每次循环迭代基于 lastStaminaRegenTime 结算
-      const regenBase = saveData.lastStaminaRegenTime || saveData.lastExitTime;
-      saveData = {
-        ...saveData,
-        player: { ...saveData.player, resources: ResourceService.regenStamina(saveData.player.resources, regenBase) },
-        lastStaminaRegenTime: now(),
-      };
+      saveData = ResourceService.settleStaminaRegen(saveData);
       console.clear();
       printBanner();
 
@@ -139,7 +133,11 @@ export async function runMainMenu(saveData, storage) {
         choices: mainChoices,
       }]);
 
-      if (action === 'exit') { await handleExit(saveData, storage); process.exit(0); }
+      saveData = ResourceService.settleStaminaRegen(saveData);
+      if (action === 'exit') {
+        if (await handleExit(saveData, storage)) process.exit(0);
+        continue;
+      }
       if (action === 'version') { await showVersionMenu(); continue; }
       if (action === 'boss_mode') { await autoSave(saveData, storage); await showBossMode(); continue; }
 
@@ -177,6 +175,7 @@ export async function runMainMenu(saveData, storage) {
         }
       }
 
+      saveData = ResourceService.settleStaminaRegen(saveData);
       await autoSave(saveData, storage);
     }
   } finally {

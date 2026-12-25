@@ -27,6 +27,8 @@ export function createRun(chosenPath, curioEffects = {}, opts = {}) {
     nodeMap,
     gold: 300,  // run 内金币（用于交易节点）
     totalSuPoints: 0,
+    rewardExp: 0,
+    rewardItems: [],
     carryState: null,
     eventsSeen: [],
     tempBuffs: {},
@@ -98,6 +100,15 @@ export function adjustRunGold(run, delta) {
 /** 增加积分 */
 export function addSuPoints(run, points) {
   return { ...run, totalSuPoints: (run.totalSuPoints || 0) + points };
+}
+
+/** 节点奖励暂存在探索记录，完成或结束探索时发放永久奖励。 */
+export function recordNodeReward(run, reward) {
+  return {
+    ...adjustRunGold(addSuPoints(run, reward.suPoints), reward.gold),
+    rewardExp: (run.rewardExp || 0) + reward.exp,
+    rewardItems: [...(run.rewardItems || []), ...reward.items],
+  };
 }
 
 /** 标记节点完成 */

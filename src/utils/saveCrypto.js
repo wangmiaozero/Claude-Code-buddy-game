@@ -66,6 +66,10 @@ export function decryptSave(raw) {
     return { data: null, wasPlaintext: false, tampered: false };
   }
 
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return { data: null, wasPlaintext: false, tampered: false };
+  }
+
   // 旧明文存档：没有 envelope 字段
   if (!parsed.v || !parsed.iv || !parsed.data) {
     return { data: parsed, wasPlaintext: true, tampered: false };
@@ -79,7 +83,9 @@ export function decryptSave(raw) {
     .update(JSON.stringify({ v: envelopeBody.v, iv: envelopeBody.iv, tag: envelopeBody.tag, data: envelopeBody.data }))
     .digest('base64');
 
-  if (!hmac || !crypto.timingSafeEqual(Buffer.from(hmac, 'base64'), Buffer.from(expectedHmac, 'base64'))) {
+  const actual = typeof hmac === 'string' ? Buffer.from(hmac, 'base64') : Buffer.alloc(0);
+  const expected = Buffer.from(expectedHmac, 'base64');
+  if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) {
     return { data: null, wasPlaintext: false, tampered: true };
   }
 

@@ -10,7 +10,7 @@ import { printSuccess, printError, printLevelUp, printDivider } from '../display
 import { ELITE_STAMINA_COST, BATTLE_STAMINA_COST } from '../../config/game.config.js';
 import { calcLevelFromExpForPet } from '../../core/experience.js';
 import { recordMonsterEncounter } from '../../services/CollectionService.js';
-import { MAIN_MENU_SIGNAL, isMainMenuSignal, mainMenuChoice, withPromptSaveContext } from '../menuUtils.js';
+import { MAIN_MENU_SIGNAL, isMainMenuSignal, mainMenuChoice, withPromptSaveContext, persistPromptSaveContext } from '../menuUtils.js';
 import { printDropsSummary } from './bossMenu.js';
 import { createTurnRenderer, pressEnterToContinue } from './battleMenuUtils.js';
 import {
@@ -70,6 +70,36 @@ export async function handleChainBattle(saveData, pet, level) {
 
     const chainOpts = { inventory: saveData.inventory, allPets: saveData.pets, teamBondPets: teamPets };
 
+    let runningExp = 0;
+    let taskAnnounced = false;
+    const checkpoint = async (enemies, winner, settlement) => {
+      runningExp += settlement.expGained;
+      const progression = addPlayerExp(saveData.player.playerTotalExp || 0, calcPlayerBattleExp(runningExp));
+      const petMap = new Map((settlement.updatedPets || [settlement.updatedPet]).map(p => [p.id, p]));
+      const { updatedDaily, taskCompleted } = DailyService.recordBattle(stagedSaveData.daily);
+      if (taskCompleted && !taskAnnounced) {
+        taskAnnounced = true;
+        printSuccess(t('battle.dailyTaskShort'));
+      }
+      const monsterDex = enemies.reduce(
+        (dex, enemy) => recordMonsterEncounter(dex, enemy, winner === 'player'),
+        stagedSaveData.monsterDex || {},
+      );
+      stagedSaveData = {
+        ...stagedSaveData,
+        pets: stagedSaveData.pets.map(p => petMap.get(p.id) || p),
+        player: {
+          ...stagedSaveData.player,
+          resources: settlement.newResources,
+          playerTotalExp: progression.newTotalExp,
+          playerLevel: progression.newLevel,
+        },
+        daily: updatedDaily,
+        monsterDex,
+      };
+      await persistPromptSaveContext();
+    };
+
     const { summary, ...chainResult } = useTeam
       ? await runChainTeamBattle(teamPets, saveData.player.resources, chainType, count, {
         onRoundStart: async (roundNum, enemies, isRareEncounter) => {
@@ -80,6 +110,7 @@ export async function handleChainBattle(saveData, pet, level) {
         },
         onTurn: async (_roundNum, _enemy, lines) => { await renderTurn(lines); },
         onRoundEnd: async (_roundNum, _enemy, _logs, winner, _isRareEncounter, settlement, streak) => {
+          await checkpoint(_enemy, winner, settlement);
           const w = t('chain.win');
           const l = t('chain.lose');
           const d = t('chain.draw');
@@ -104,6 +135,7 @@ export async function handleChainBattle(saveData, pet, level) {
           },
           onTurn: async (_roundNum, _enemy, lines) => { await renderTurn(lines); },
           onRoundEnd: async (_roundNum, _enemy, _logs, winner, _isRareEncounter, settlement, streak) => {
+            await checkpoint([_enemy], winner, settlement);
             const w = t('chain.win');
             const l = t('chain.lose');
             const d = t('chain.draw');
@@ -142,25 +174,6 @@ export async function handleChainBattle(saveData, pet, level) {
       if (newLevel > level) printLevelUp(pet.name, level, newLevel);
     }
 
-    let daily = saveData.daily;
-    for (let i = 0; i < summary.total; i++) {
-      const { updatedDaily, taskCompleted } = DailyService.recordBattle(daily);
-      daily = updatedDaily;
-      if (taskCompleted && i === 0) printSuccess(t('battle.dailyTaskShort'));
-    }
-
-    const resultsList = chainResult.results || [];
-    const monsterDex = resultsList
-      .filter(item => item.enemy || item.enemies)
-      .reduce((acc, item) => {
-        const enemies = item.enemies || [item.enemy];
-        let m = acc;
-        for (const enemy of enemies) {
-          if (enemy) m = recordMonsterEncounter(m, enemy, item.winner === 'player');
-        }
-        return m;
-      }, saveData.monsterDex || {});
-
     const playerExpGained = calcPlayerBattleExp(summary.totalExp);
     const playerExpResult = addPlayerExp(saveData.player.playerTotalExp || 0, playerExpGained);
     if (playerExpGained > 0) {
@@ -171,23 +184,6 @@ export async function handleChainBattle(saveData, pet, level) {
         saveData.player, saveData.pets, playerExpResult.oldLevel, playerExpResult.newLevel,
       )));
     }
-
-    const petMap = useTeam
-      ? new Map((chainResult.finalTeamPets || []).map(p => [p.id, p]))
-      : new Map([[pet.id, chainResult.finalPet]]);
-
-    stagedSaveData = {
-      ...saveData,
-      pets: saveData.pets.map(p => petMap.get(p.id) || p),
-      player: {
-        ...saveData.player,
-        resources: chainResult.finalResources,
-        playerTotalExp: playerExpResult.newTotalExp,
-        playerLevel: playerExpResult.newLevel,
-      },
-      daily,
-      monsterDex,
-    };
 
     await pressEnterToContinue();
     return stagedSaveData;

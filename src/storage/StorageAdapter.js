@@ -4,7 +4,7 @@
  */
 
 export class StorageAdapter {
-  /** 加载存档，返回存档对象或 null */
+  /** 加载存档，返回存档对象；无存档返回 null，读取失败抛出错误。 */
   async load() {
     throw new Error('StorageAdapter.load() not implemented');
   }

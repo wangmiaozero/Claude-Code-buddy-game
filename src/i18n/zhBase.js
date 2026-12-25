@@ -32,6 +32,7 @@ export const zhBase = {
   'common.offlinePetLevelUp': '{name} 升级到 {level} 级！',
   'common.goodbye': '再见！你的宠物会等你回来的～',
   'common.savingExit': '正在保存并退出...',
+  'common.exitSaveFailed': '保存失败，已返回主菜单。请处理存档问题后再退出。',
   'common.autoSaveSkip': '自动保存已跳过：当前存档状态无效',
   'common.emptyTeam': '编队为空（请先在「编队」里至少放入一只有效宠物/角色）',
   'banner.tagline': '离线单机宠物养成 · 主打陪伴感',
