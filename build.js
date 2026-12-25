@@ -23,7 +23,7 @@ const pkg = require('./package.json');
 const DIST_DIR = 'dist';
 const OUT_FILE = path.join(DIST_DIR, 'pet-game.js');
 const TMP_FILE = path.join(DIST_DIR, '_bundle_tmp.js');
-const PUBLISH_README = 'README.user.md';
+const PUBLISH_README = 'README.md';
 const DIST_BIN = Object.keys(pkg.bin || {}).length > 0
   ? Object.fromEntries(Object.keys(pkg.bin).map(command => [command, './pet-game.js']))
   : { [pkg.name]: './pet-game.js' };
